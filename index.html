@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Две правды — Перестройка и Желтоқсан</title>
+<style>
+:root{
+  --paper:#EFE6D0; --paper2:#E4D8BC; --ink:#1C1A17; --ink2:#4A443A; --red:#C62A24;
+  --night:#0E1014; --night2:#171A21; --snow:#F4F1EA; --muted:#9AA0AB; --line:rgba(28,26,23,.25);
+  --serif:"Georgia","Times New Roman",Times,serif;
+  --sans:-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --p:0;
+}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+html,body{height:100%}
+body{background:var(--night);color:var(--snow);font-family:var(--sans);-webkit-font-smoothing:antialiased;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+
+/* ---------- каркас ---------- */
+.app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px clamp(14px,3vw,36px);border-bottom:1px solid rgba(255,255,255,.08)}
+.brand{font-family:var(--serif);font-weight:700;letter-spacing:.18em;font-size:13px;text-transform:uppercase;white-space:nowrap}
+.brand i{font-style:normal;color:var(--red)}
+.dots{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.dot{width:26px;height:4px;border-radius:2px;background:rgba(255,255,255,.16);transition:background .3s}
+.dot.on{background:var(--red)}
+.dot.done{background:rgba(255,255,255,.5)}
+
+.stage{position:relative;overflow:hidden}
+.screen{position:absolute;inset:0;overflow-y:auto;padding:clamp(16px,3vw,40px) clamp(14px,4vw,56px) 32px;
+  opacity:0;visibility:hidden;transform:translateY(14px);transition:opacity .35s ease,transform .35s ease,visibility 0s linear .35s}
+.screen.on{opacity:1;visibility:visible;transform:none;transition:opacity .45s ease .12s,transform .45s ease .12s,visibility 0s}
+.wrap{max-width:1080px;margin:0 auto}
+
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px clamp(14px,3vw,36px);border-top:1px solid rgba(255,255,255,.08)}
+.nav{display:flex;gap:8px}
+.btn{height:40px;padding:0 16px;border-radius:999px;border:1px solid rgba(255,255,255,.2);font-size:14px;white-space:nowrap;transition:background .2s,border-color .2s}
+.btn:hover{background:rgba(255,255,255,.08)}
+.btn.main{background:var(--red);border-color:var(--red);font-weight:600}
+.btn.main:hover{background:#d8352e}
+.btn:disabled{opacity:.3;cursor:default}
+.keys{font-size:12px;color:var(--muted)}
+
+/* ---------- обложка ---------- */
+.cover{min-height:100%;display:grid;place-items:center;text-align:center}
+.kick{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);margin-bottom:18px}
+.title{font-family:var(--serif);font-weight:700;font-size:clamp(52px,11vw,150px);line-height:.92;letter-spacing:-.02em}
+.title .a{display:block;color:var(--paper)}
+.title .b{display:block;color:var(--red)}
+.lead{max-width:44ch;margin:22px auto 0;font-size:clamp(16px,1.6vw,19px);line-height:1.55;color:#C9CCD3}
+.split{display:grid;grid-template-columns:1fr 1fr;max-width:560px;margin:30px auto 0;border:1px solid rgba(255,255,255,.14);border-radius:14px;overflow:hidden;text-align:left}
+.split div{padding:16px 18px;font-size:14px;line-height:1.45}
+.split div:first-child{background:var(--paper);color:var(--ink)}
+.split b{display:block;font-family:var(--serif);font-size:18px;margin-bottom:4px}
+.split div:last-child b{color:var(--red)}
+.cta{margin-top:30px}
+
+/* ---------- разворот ---------- */
+.shead{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.snum{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+.snum b{color:var(--red);font-weight:700}
+.stitle{font-family:var(--serif);font-size:clamp(24px,3.2vw,38px);font-weight:700;line-height:1.1}
+
+.compare{position:relative;display:grid;border-radius:14px;overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:ew-resize;
+  box-shadow:0 30px 60px -30px rgba(0,0,0,.8)}
+.compare>article{grid-area:1/1;padding:clamp(18px,3vw,40px)}
+
+/* газета */
+.paper{background:
+  radial-gradient(circle at 20% 10%,rgba(255,255,255,.35),transparent 60%),
+  repeating-linear-gradient(0deg,rgba(0,0,0,.018) 0 1px,transparent 1px 3px),
+  linear-gradient(var(--paper),var(--paper2));color:var(--ink);font-family:var(--serif)}
+.mast{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;border-bottom:3px double var(--ink);padding-bottom:10px}
+.mast .name{font-size:clamp(26px,4.2vw,52px);font-weight:700;letter-spacing:.04em;line-height:1}
+.mast .side{font-family:var(--sans);font-size:11px;line-height:1.4;color:var(--ink2);text-align:right;text-transform:uppercase;letter-spacing:.06em}
+.motto{font-family:var(--sans);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--red);padding:6px 0;border-bottom:1px solid var(--ink)}
+.ph{font-size:clamp(26px,3.6vw,46px);line-height:1.06;font-weight:700;margin:18px 0 14px;max-width:22ch}
+.pl{font-size:clamp(15px,1.5vw,18px);line-height:1.6;max-width:62ch}
+.pl+.pl{margin-top:10px}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+.cols h4{font-size:16px;margin-bottom:4px}
+.cols p{font-size:14px;line-height:1.5;color:var(--ink2)}
+.src{margin-top:16px;font-family:var(--sans);font-size:11px;color:var(--ink2);letter-spacing:.04em}
+blockquote.pl{border-left:3px solid var(--red);padding-left:14px;font-style:italic}
+
+/* правда */
+.truth{background:radial-gradient(circle at 85% 0%,rgba(198,42,36,.25),transparent 55%),var(--night2);color:var(--snow);
+  clip-path:inset(0 calc(100% - var(--p) * 1%) 0 0)}
+.tl{display:inline-flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--red);font-weight:700}
+.tl:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--red);box-shadow:0 0 0 4px rgba(198,42,36,.25)}
+.th{font-family:var(--serif);font-size:clamp(24px,3.2vw,40px);line-height:1.1;font-weight:700;margin:12px 0 18px;max-width:24ch}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.fact{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:14px 16px}
+.fact b{display:block;font-family:var(--serif);font-size:clamp(20px,2.2vw,28px);color:#fff;line-height:1.1;margin-bottom:6px}
+.fact.r b{color:#FF6B5E}
+.fact p{font-size:14.5px;line-height:1.5;color:#C9CCD3}
+
+/* ручка */
+.handle{position:absolute;top:0;bottom:0;left:clamp(24px,calc(var(--p) * 1%),calc(100% - 24px));width:0;pointer-events:none;z-index:3}
+.handle:before{content:"";position:absolute;top:0;bottom:0;left:-1px;width:2px;background:var(--red)}
+.handle span{position:absolute;top:50%;left:0;transform:translate(-50%,-50%);width:46px;height:46px;border-radius:50%;background:var(--red);
+  display:grid;place-items:center;font-size:18px;color:#fff;box-shadow:0 6px 20px rgba(0,0,0,.5)}
+.compare.anim .truth{transition:clip-path .9s cubic-bezier(.6,.05,.2,1)}
+.compare.anim .handle{transition:left .9s cubic-bezier(.6,.05,.2,1)}
+
+.ctl{display:flex;align-items:center;gap:14px;margin-top:14px;flex-wrap:wrap}
+.ctl input{flex:1 1 220px;accent-color:var(--red);height:24px}
+.lab{font-size:13px;color:var(--muted);white-space:nowrap}
+.lab.t{color:#FF6B5E}
+
+/* финал */
+.final{min-height:100%;display:grid;place-items:center;text-align:center}
+.ft{font-family:var(--serif);font-size:clamp(34px,5.5vw,72px);line-height:1.02;font-weight:700;max-width:16ch;margin:0 auto}
+.ft em{font-style:normal;color:var(--red)}
+.sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:900px;margin:30px auto 0;text-align:left}
+.sum div{border-top:2px solid var(--red);padding-top:12px}
+.sum b{display:block;font-family:var(--serif);font-size:20px;margin-bottom:6px}
+.sum p{font-size:14.5px;line-height:1.5;color:#C9CCD3}
+.mem{margin-top:34px;display:inline-flex;flex-direction:column;align-items:center;gap:6px}
+.candle{width:10px;height:34px;background:linear-gradient(#f4f1ea,#cfc8b8);border-radius:2px;position:relative;margin-top:22px}
+.candle:before{content:"";position:absolute;left:50%;top:-20px;width:12px;height:18px;transform:translateX(-50%);border-radius:50% 50% 40% 40%;
+  background:radial-gradient(circle at 50% 70%,#fff3c4,#ffb340 55%,rgba(255,120,40,0));animation:flick 2.4s ease-in-out infinite}
+@keyframes flick{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(.9,1.08)}}
+.mem small{font-size:13px;color:var(--muted)}
+
+/* снег на обложке */
+.snow{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.snow i{position:absolute;top:-10px;width:3px;height:3px;border-radius:50%;background:rgba(255,255,255,.55);animation:fall linear infinite}
+@keyframes fall{to{transform:translate3d(var(--dx),110vh,0)}}
+
+@media (max-width:760px){
+  .facts,.cols{grid-template-columns:minmax(0,1fr)}
+  .sum{grid-template-columns:minmax(0,1fr)}
+  .split{grid-template-columns:minmax(0,1fr)}
+  .keys{display:none}
+  .dot{width:14px}
+  .mast .side{display:none}
+  .handle span{width:38px;height:38px;font-size:15px}
+}
+@media (max-width:420px){
+  .btn{padding:0 12px;font-size:13px}
+  .brand{letter-spacing:.1em;font-size:12px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">Две <i>правды</i></div>
+    <div class="dots" id="dots"></div>
+  </header>
+  <main class="stage" id="stage"></main>
+  <footer class="bar">
+    <div class="keys">← → листать · пробел — показать правду</div>
+    <div class="nav">
+      <button class="btn" id="full" type="button">⛶ Экран</button>
+      <button class="btn" id="prev" type="button">← Назад</button>
+      <button class="btn main" id="next" type="button">Дальше →</button>
+    </div>
+  </footer>
+</div>
+
+<script>
+(function () {
+"use strict";
+
+const SPREADS = [
+  {
+    title: "Перестройка: обещания и реальность", date: "1985–1988",
+    paper: {
+      name: "ВЕСТНИК", side: "Москва<br>1986 год",
+      motto: "Перестройка — дело каждого!",
+      h: "Курс на ускорение! Гласность, демократизация, перестройка",
+      lead: ["В апреле 1985 года новый Генеральный секретарь ЦК КПСС М. С. Горбачёв объявил курс на ускорение развития страны. XXVII съезд КПСС в 1986 году одобрил перестройку."],
+      cols: [
+        ["Трезвость — норма жизни", "С мая 1985 года страна решительно борется с пьянством."],
+        ["Больше гласности", "Партия открыто говорит о недостатках и ждёт инициативы снизу."]
+      ],
+      src: "Стилизация официальной газеты тех лет"
+    },
+    truth: {
+      h: "Реформы сверху — и растущий кризис",
+      facts: [
+        ["Ускорение провалилось", "В 1986 году упали мировые цены на нефть, доходы СССР резко сократились. Экономика не ускорилась, а начала буксовать."],
+        ["«Сухой закон»", "Очереди за спиртным, самогон, вырубка виноградников. Бюджет потерял миллиарды рублей."],
+        ["Гласность с оговорками", "Об аварии на Чернобыльской АЭС 26 апреля 1986 года ТАСС коротко сообщил только вечером 28 апреля."],
+        ["Чистки в республиках", "Москва снимала местных руководителей под лозунгом борьбы с коррупцией. Очередь дошла и до Казахстана.", true]
+      ]
+    }
+  },
+  {
+    title: "16 декабря 1986: решение Кремля", date: "16 декабря 1986",
+    paper: {
+      name: "ВЕСТНИК", side: "Алма-Ата<br>17 декабря 1986",
+      motto: "Информационное сообщение",
+      h: "Пленум ЦК Компартии Казахстана",
+      lead: [
+        "Пленум освободил тов. Кунаева Д. А. от обязанностей первого секретаря ЦК Компартии Казахстана в связи с уходом на пенсию.",
+        "Первым секретарём ЦК Компартии Казахстана избран тов. Колбин Г. В."
+      ],
+      cols: [
+        ["Единогласно", "Решение принято единогласно, пленум прошёл в деловой обстановке."],
+        ["Кадровое обновление", "Перестройка требует новых людей и новых подходов."]
+      ],
+      src: "Стилизация официального сообщения"
+    },
+    truth: {
+      h: "Республику просто поставили перед фактом",
+      facts: [
+        ["18 минут", "Столько длился пленум. Решение заранее приняли в Москве, обсуждения не было."],
+        ["22 года", "Динмухамед Кунаев руководил республикой с 1964 года и был членом Политбюро."],
+        ["Чужой человек", "Геннадий Колбин до этого был первым секретарём Ульяновского обкома и никогда не жил и не работал в Казахстане.", true],
+        ["Обида народа", "Люди восприняли решение как неуважение: будто среди казахстанцев не нашлось достойного руководителя."]
+      ]
+    }
+  },
+  {
+    title: "17–18 декабря: площадь", date: "17–18 декабря 1986",
+    paper: {
+      name: "ВЕСТНИК", side: "Сообщение ТАСС<br>Декабрь 1986",
+      motto: "Сообщение ТАСС",
+      h: "Беспорядки в Алма-Ате",
+      quote: "«Вечером 17 и днём 18 декабря в Алма-Ате группа учащейся молодёжи, подстрекаемая националистическими элементами, вышла на улицы города, выражая неодобрение решениями последнего пленума ЦК Компартии Казахстана…»",
+      cols: [
+        ["«Хулиганы»", "Официально протестующих называли хулиганами, пьяными и антиобщественными элементами."],
+        ["«Порядок восстановлен»", "Сообщалось, что органы правопорядка быстро навели порядок."]
+      ],
+      src: "Из сообщения ТАСС, опубликованного 19 декабря 1986 года"
+    },
+    truth: {
+      h: "Мирный протест, который разогнали силой",
+      facts: [
+        ["Утро 17 декабря", "Студенты вышли на площадь Брежнева перед зданием ЦК (сегодня это площадь Республики). Они требовали объяснить, почему республику не спросили."],
+        ["«Метель-86»", "Так назывался план силового разгона. Против безоружной молодёжи бросили войска, милицию и дружинников.", true],
+        ["Ночь на 18 декабря", "Протестующих били дубинками и сапёрными лопатками, поливали водой на морозе."],
+        ["Не только Алма-Ата", "Молодёжь выходила и в других городах: в Жезказгане, Семипалатинске и не только. Сколько людей погибло, до сих пор неизвестно."]
+      ]
+    }
+  },
+  {
+    title: "1987: расплата", date: "1987–1988",
+    paper: {
+      name: "ВЕСТНИК", side: "Москва<br>1987 год",
+      motto: "Постановление ЦК КПСС",
+      h: "Казахский национализм осуждён",
+      lead: [
+        "В 1987 году ЦК КПСС в постановлении о работе Казахской республиканской парторганизации оценил декабрьские события в Алма-Ате как проявление казахского национализма.",
+        "Виновные понесут ответственность."
+      ],
+      cols: [
+        ["Борьба с национализмом", "В республике усилено интернациональное воспитание."],
+        ["Справедливый суд", "Зачинщики привлечены к ответственности."]
+      ],
+      src: "Стилизация официальной оценки 1987 года"
+    },
+    truth: {
+      h: "Целый народ назвали националистами",
+      facts: [
+        ["Тысячи задержаны", "Участников искали по фотографиям и спискам. Около 100 человек осудили, многих — на реальные сроки."],
+        ["Исключения", "Студентов отчисляли из вузов, людей увольняли с работы и исключали из партии и комсомола."],
+        ["Кайрат Рыскулбеков", "16 июня 1987 года 20-летнего студента приговорили к смертной казни, позже — к 20 годам. В 1988 году он погиб в тюрьме. Сегодня он Народный Герой Казахстана.", true],
+        ["Страх и молчание", "О декабре нельзя было говорить вслух ещё несколько лет."]
+      ]
+    }
+  },
+  {
+    title: "Гласность возвращает правду", date: "1989–1991",
+    paper: {
+      name: "ВЕСТНИК", side: "Москва<br>1989 год",
+      motto: "Гласность и демократизация",
+      h: "Открылся Съезд народных депутатов СССР",
+      lead: ["Впервые депутатов выбирали из нескольких кандидатов. Заседания съезда показывают по телевидению — с трибуны звучат острые вопросы."],
+      cols: [
+        ["Больше открытости", "Гласность позволяет обсуждать то, о чём раньше молчали."],
+        ["Пересмотр прошлого", "Страна заново оценивает трудные страницы истории."]
+      ],
+      src: "Стилизация официальной газеты тех лет"
+    },
+    truth: {
+      h: "Правду о Желтоқсане признали",
+      facts: [
+        ["1989", "Поэт Мухтар Шаханов с трибуны I Съезда народных депутатов СССР потребовал честно расследовать декабрь 1986 года."],
+        ["1990", "Комиссия Верховного Совета КазССР во главе с Шахановым изучила документы. Ярлык «казахский национализм» сняли, десятки приговоров отменили."],
+        ["12 декабря 1991", "Указ о реабилитации участников декабрьских событий.", true],
+        ["16 декабря 1991", "Ровно через 5 лет после Желтоқсана Казахстан провозгласил независимость. В 2006 году открыт монумент «Тәуелсіздік таңы».", true]
+      ]
+    }
+  }
+];
+
+const $ = (id) => document.getElementById(id);
+const stage = $("stage");
+const screens = [];
+
+function add(html, cls) {
+  const el = document.createElement("section");
+  el.className = "screen";
+  el.innerHTML = `<div class="wrap ${cls || ""}">${html}</div>`;
+  stage.appendChild(el);
+  screens.push(el);
+  return el;
+}
+
+/* обложка */
+const flakes = Array.from({ length: 40 }, () => {
+  const l = Math.random() * 100, d = 6 + Math.random() * 10, del = -Math.random() * 16, dx = (Math.random() * 60 - 30) + "px", s = 2 + Math.random() * 3;
+  return `<i style="left:${l}%;width:${s}px;height:${s}px;animation-duration:${d}s;animation-delay:${del}s;--dx:${dx}"></i>`;
+}).join("");
+add(`<div class="snow">${flakes}</div>
+  <div>
+    <div class="kick">Тема 8 · Советский период</div>
+    <h1 class="title"><span class="a">Две</span><span class="b">правды</span></h1>
+    <p class="lead">Перестройка Горбачёва и Декабрь 1986-го. Как об этом писали газеты — и как было на самом деле.</p>
+    <div class="split"><div><b>Газета</b>официальная версия</div><div><b>Правда</b>что произошло на самом деле</div></div>
+    <button class="btn main cta" type="button" data-next>Открыть газету</button>
+  </div>`, "cover");
+
+/* развороты */
+SPREADS.forEach((s, i) => {
+  const p = s.paper, t = s.truth;
+  const body = p.quote
+    ? `<blockquote class="pl">${p.quote}</blockquote>`
+    : p.lead.map((x) => `<p class="pl">${x}</p>`).join("");
+  const el = add(`
+    <div class="shead"><div><div class="snum">Разворот <b>${i + 1}</b> из ${SPREADS.length} · ${s.date}</div><h2 class="stitle">${s.title}</h2></div></div>
+    <div class="compare" style="--p:0">
+      <article class="paper" aria-label="Официальная версия">
+        <div class="mast"><div class="name">${p.name}</div><div class="side">${p.side}</div></div>
+        <div class="motto">${p.motto}</div>
+        <h3 class="ph">${p.h}</h3>
+        ${body}
+        <div class="cols">${p.cols.map((c) => `<div><h4>${c[0]}</h4><p>${c[1]}</p></div>`).join("")}</div>
+        <div class="src">${p.src}</div>
+      </article>
+      <article class="truth" aria-label="Что было на самом деле">
+        <div class="tl">На самом деле</div>
+        <h3 class="th">${t.h}</h3>
+        <div class="facts">${t.facts.map((f) => `<div class="fact${f[2] ? " r" : ""}"><b>${f[0]}</b><p>${f[1]}</p></div>`).join("")}</div>
+      </article>
+      <div class="handle"><span>⟷</span></div>
+    </div>
+    <div class="ctl">
+      <span class="lab">Газета</span>
+      <input type="range" min="0" max="100" value="0" aria-label="Сравнить газету и правду">
+      <span class="lab t">Правда</span>
+      <button class="btn" type="button" data-toggle>Показать правду</button>
+    </div>`);
+  el.dataset.spread = "1";
+  setupCompare(el);
+});
+
+/* финал */
+add(`<div>
+  <div class="kick">Итог</div>
+  <h2 class="ft">Перестройка <em>вызвала</em> Желтоқсан — гласность <em>вернула</em> правду</h2>
+  <div class="sum">
+    <div><b>Перестройка</b><p>Реформы сверху, кризис экономики и чистки руководства в республиках.</p></div>
+    <div><b>Декабрь 1986</b><p>Мирный протест против решения Кремля, жестоко подавленный и названный «национализмом».</p></div>
+    <div><b>Память</b><p>Участников реабилитировали, а 16 декабря стало Днём Независимости Казахстана.</p></div>
+  </div>
+  <div class="mem"><div class="candle"></div><small>Помним героев Желтоқсана</small></div>
+</div>`, "final");
+
+/* сравнение: ползунок */
+function setupCompare(el) {
+  const box = el.querySelector(".compare");
+  const range = el.querySelector("input[type=range]");
+  const btn = el.querySelector("[data-toggle]");
+  let drag = false;
+
+  const set = (v, anim) => {
+    v = Math.max(0, Math.min(100, v));
+    box.classList.toggle("anim", !!anim);
+    box.style.setProperty("--p", v);
+    range.value = v;
+    btn.textContent = v > 50 ? "Показать газету" : "Показать правду";
+  };
+  const fromX = (x) => {
+    const r = box.getBoundingClientRect();
+    set(((x - r.left) / r.width) * 100, false);
+  };
+
+  box.addEventListener("pointerdown", (e) => { drag = true; fromX(e.clientX); });
+  window.addEventListener("pointermove", (e) => { if (drag) fromX(e.clientX); });
+  window.addEventListener("pointerup", () => { drag = false; });
+  window.addEventListener("pointercancel", () => { drag = false; });
+  range.addEventListener("input", () => set(+range.value, false));
+  btn.addEventListener("click", () => set(+range.value > 50 ? 0 : 100, true));
+
+  el.toggleTruth = () => set(+range.value > 50 ? 0 : 100, true);
+  el.reset = () => set(0, false);
+}
+
+/* навигация */
+const N = screens.length;
+let cur = -1;
+const dots = $("dots");
+dots.innerHTML = screens.map(() => `<span class="dot"></span>`).join("");
+
+function go(i) {
+  i = Math.max(0, Math.min(N - 1, i));
+  if (i === cur) return;
+  if (cur >= 0) screens[cur].classList.remove("on");
+  cur = i;
+  const el = screens[cur];
+  if (el.reset) el.reset();
+  el.scrollTop = 0;
+  el.classList.add("on");
+  [...dots.children].forEach((d, k) => { d.className = "dot" + (k === cur ? " on" : k < cur ? " done" : ""); });
+  $("prev").disabled = cur === 0;
+  $("next").disabled = cur === N - 1;
+}
+
+$("prev").addEventListener("click", () => go(cur - 1));
+$("next").addEventListener("click", () => go(cur + 1));
+stage.addEventListener("click", (e) => { if (e.target.closest("[data-next]")) go(cur + 1); });
+$("full").addEventListener("click", () => {
+  if (document.fullscreenElement) document.exitFullscreen();
+  else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+});
+
+document.addEventListener("keydown", (e) => {
+  if (e.target.tagName === "INPUT" && (e.key === "ArrowLeft" || e.key === "ArrowRight")) e.preventDefault();
+  if (e.key === "ArrowRight" || e.key === "PageDown") go(cur + 1);
+  else if (e.key === "ArrowLeft" || e.key === "PageUp") go(cur - 1);
+  else if (e.key === " " || e.key === "Enter") {
+    e.preventDefault();
+    const el = screens[cur];
+    if (el.toggleTruth) el.toggleTruth(); else go(cur + 1);
+  }
+});
+
+window.__site = { go, get cur() { return cur; }, N };
+go(0);
+})();
+</script>
+</body>
+</html>
